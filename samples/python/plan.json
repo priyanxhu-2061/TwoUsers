@@ -1,0 +1,152 @@
+{
+  "app": {
+    "start": "python3 app.py",
+    "url": "http://localhost:4801",
+    "ready": "/signup",
+    "env": {
+      "PORT": "4801"
+    }
+  },
+  "users": {
+    "alice": {
+      "signIn": [
+        {
+          "path": "/signup",
+          "save": {
+            "csrf": {
+              "match": "name=\"csrf\" value=\"(\\w+)\""
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/signup",
+          "form": {
+            "csrf": "{{csrf}}",
+            "email": "alice-{{unique}}@test.example"
+          }
+        }
+      ],
+      "check": {
+        "path": "/notes",
+        "contains": "{{unique}}"
+      }
+    },
+    "bob": {
+      "signIn": [
+        {
+          "path": "/signup",
+          "save": {
+            "csrf": {
+              "match": "name=\"csrf\" value=\"(\\w+)\""
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/signup",
+          "form": {
+            "csrf": "{{csrf}}",
+            "email": "bob-{{unique}}@test.example"
+          }
+        }
+      ],
+      "check": {
+        "path": "/notes",
+        "contains": "{{unique}}"
+      }
+    }
+  },
+  "resources": [
+    {
+      "name": "note",
+      "create": [
+        {
+          "path": "/notes",
+          "save": {
+            "csrf": {
+              "match": "name=\"csrf\" value=\"(\\w+)\""
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "form": {
+            "csrf": "{{csrf}}",
+            "text": "{{marker}}"
+          },
+          "save": {
+            "id": {
+              "in": "headers",
+              "match": "location: /notes/(\\w+)"
+            }
+          }
+        }
+      ],
+      "read": {
+        "path": "/notes/{{id}}"
+      },
+      "actions": [
+        {
+          "name": "list",
+          "path": "/notes",
+          "allow": [
+            "alice"
+          ]
+        },
+        {
+          "name": "view",
+          "path": "/notes/{{id}}",
+          "allow": [
+            "alice"
+          ]
+        },
+        {
+          "name": "change",
+          "before": [
+            {
+              "path": "/notes",
+              "save": {
+                "csrf": {
+                  "match": "name=\"csrf\" value=\"(\\w+)\""
+                }
+              }
+            }
+          ],
+          "method": "POST",
+          "path": "/notes/{{id}}/edit",
+          "form": {
+            "csrf": "{{csrf}}",
+            "text": "{{new}}"
+          },
+          "allow": [
+            "alice"
+          ]
+        },
+        {
+          "name": "delete",
+          "effect": "delete",
+          "before": [
+            {
+              "path": "/notes",
+              "save": {
+                "csrf": {
+                  "match": "name=\"csrf\" value=\"(\\w+)\""
+                }
+              }
+            }
+          ],
+          "method": "POST",
+          "path": "/notes/{{id}}/delete",
+          "form": {
+            "csrf": "{{csrf}}"
+          },
+          "allow": [
+            "alice"
+          ]
+        }
+      ]
+    }
+  ]
+}

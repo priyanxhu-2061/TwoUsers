@@ -1,0 +1,128 @@
+{
+  "app": {
+    "start": "php -S 127.0.0.1:4801 index.php",
+    "url": "http://localhost:4801",
+    "ready": "/me",
+    "env": {
+      "PORT": "4801"
+    }
+  },
+  "users": {
+    "alice": {
+      "signIn": {
+        "method": "POST",
+        "path": "/signup",
+        "json": {
+          "email": "alice-{{unique}}@test.example"
+        },
+        "save": {
+          "token": "token",
+          "userId": "id"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "check": {
+        "path": "/me",
+        "contains": "{{unique}}"
+      }
+    },
+    "bob": {
+      "signIn": {
+        "method": "POST",
+        "path": "/signup",
+        "json": {
+          "email": "bob-{{unique}}@test.example"
+        },
+        "save": {
+          "token": "token",
+          "userId": "id"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "check": {
+        "path": "/me",
+        "contains": "{{unique}}"
+      }
+    },
+    "admin": {
+      "signIn": {
+        "method": "POST",
+        "path": "/signup",
+        "json": {
+          "email": "admin-{{unique}}@test.example"
+        },
+        "save": {
+          "token": "token",
+          "userId": "id"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "check": {
+        "path": "/me",
+        "contains": "{{unique}}"
+      }
+    }
+  },
+  "resources": [
+    {
+      "name": "note",
+      "owner": "alice",
+      "create": {
+        "method": "POST",
+        "path": "/notes",
+        "json": {
+          "text": "{{marker}}"
+        },
+        "save": {
+          "id": "id"
+        }
+      },
+      "read": {
+        "path": "/notes/{{id}}"
+      },
+      "actions": [
+        {
+          "name": "list",
+          "path": "/notes",
+          "allow": [
+            "alice"
+          ]
+        },
+        {
+          "name": "view",
+          "path": "/notes/{{id}}",
+          "allow": [
+            "alice",
+            "admin"
+          ]
+        },
+        {
+          "name": "change",
+          "method": "PUT",
+          "path": "/notes/{{id}}",
+          "json": {
+            "text": "{{new}}"
+          },
+          "allow": [
+            "alice"
+          ]
+        },
+        {
+          "name": "delete",
+          "method": "DELETE",
+          "path": "/notes/{{id}}",
+          "allow": [
+            "alice",
+            "admin"
+          ]
+        }
+      ]
+    }
+  ]
+}

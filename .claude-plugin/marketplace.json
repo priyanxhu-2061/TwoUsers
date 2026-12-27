@@ -1,0 +1,8 @@
+{
+  "name": "twousers",
+  "description": "Access tests for web apps in any language",
+  "owner": { "name": "priyanxhu-2061" },
+  "plugins": [
+    { "name": "twousers", "source": "./", "description": "Test whether one user can reach another user's data" }
+  ]
+}

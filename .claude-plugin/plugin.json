@@ -1,0 +1,11 @@
+{
+  "name": "twousers",
+  "displayName": "TwoUsers",
+  "version": "0.1.0",
+  "description": "Tests whether one user of your web app can view, change or delete another user's data. Runs a copy of the app with fake users, tries every action as each of them and signed out, and checks what really happened to the data. Works with any language, because it tests through web requests.",
+  "author": { "name": "priyanxhu-2061", "url": "https://github.com/priyanxhu-2061" },
+  "homepage": "https://github.com/priyanxhu-2061/TwoUsers",
+  "repository": "https://github.com/priyanxhu-2061/TwoUsers",
+  "license": "MIT",
+  "keywords": ["security", "access-control", "idor", "bola", "testing"]
+}
