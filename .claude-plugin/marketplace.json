@@ -1,8 +1,8 @@
 {
   "name": "twousers",
-  "description": "Access tests for web apps in any language",
+  "description": "Access and deletion tests for web apps in any language",
   "owner": { "name": "priyanxhu-2061" },
   "plugins": [
-    { "name": "twousers", "source": "./", "description": "Test whether one user can reach another user's data" }
+    { "name": "twousers", "source": "./", "description": "Test whether one user can reach another user's data, and what is left after an account is deleted" }
   ]
 }

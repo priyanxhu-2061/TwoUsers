@@ -1,0 +1,107 @@
+{
+  "app": {
+    "start": "python3 app.py",
+    "url": "http://localhost:4801",
+    "ready": "/me",
+    "env": {
+      "PORT": "4801"
+    }
+  },
+  "users": {
+    "alice": {
+      "signIn": {
+        "method": "POST",
+        "path": "/signup",
+        "json": {
+          "email": "alice-{{unique}}@test.example"
+        },
+        "save": {
+          "token": "token"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "check": {
+        "path": "/me",
+        "contains": "{{unique}}"
+      }
+    },
+    "bob": {
+      "signIn": {
+        "method": "POST",
+        "path": "/signup",
+        "json": {
+          "email": "bob-{{unique}}@test.example"
+        },
+        "save": {
+          "token": "token"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "check": {
+        "path": "/me",
+        "contains": "{{unique}}"
+      }
+    }
+  },
+  "forget": {
+    "person": "alice",
+    "fill": [
+      {
+        "method": "POST",
+        "path": "/orders",
+        "json": {
+          "address": "{{marker}}"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/photo",
+        "multipart": {
+          "photo": {
+            "filename": "me.txt",
+            "content": "{{marker}}"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/search",
+        "json": {}
+      }
+    ],
+    "delete": {
+      "method": "DELETE",
+      "path": "/me"
+    },
+    "signInAgain": {
+      "method": "POST",
+      "path": "/login",
+      "json": {
+        "email": "alice-{{unique}}@test.example"
+      },
+      "save": {
+        "token": "token"
+      }
+    },
+    "waitSeconds": 0,
+    "traces": [
+      "alice-{{unique}}@test.example"
+    ],
+    "keep": [
+      {
+        "where": "invoices",
+        "reason": "the tax office wants invoices for years"
+      }
+    ],
+    "cannotCheck": [
+      {
+        "name": "Parcel service",
+        "reason": "another company holds the address"
+      }
+    ]
+  }
+}

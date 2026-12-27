@@ -59,7 +59,8 @@ At least two. The first is the default owner. Add an `admin` if the app has one.
 
 ## Requests
 
-- `method` (default GET), `path`, `headers`, and `json` or `form`.
+- `method` (default GET), `path`, `headers`, and one of `json`, `form` or `multipart`.
+- `multipart` uploads files: `{ "title": "Me", "photo": { "filename": "me.txt", "content": "{{marker}}", "type": "text/plain" } }`. For a file that is not text, use `base64` in place of `content`.
 - `save`: values to keep from the answer. `"token": "data.token"` reads JSON. `{"match": "name=\"csrf\" value=\"([^\"]+)\""}` reads the first group of a pattern from the page. `{"in": "headers", "match": "location: /orders/(\\d+)"}` reads it from the headers.
 
 Values:
@@ -80,4 +81,38 @@ Values:
 - `allow`: who may do it. Use user names or `"signed out"`.
 - `effect`: `read`, `change` or `delete`. It follows from the method, so set it when a POST deletes something.
 - `before`: steps the same person does first, such as opening the page with the CSRF value.
-- For files, put `{{marker}}` in the content of a text file. Uploads that need multipart forms are not supported, so create the file through `setup` or list them in `notTested`.
+- For files, put `{{marker}}` in the content of a text file, uploaded with `multipart`.
+
+## forget
+
+Only for `/twousers:forget`. `resources` can then be left out.
+
+```json
+"forget": {
+  "person": "alice",
+  "other": "bob",
+  "fill": [
+    { "method": "POST", "path": "/orders", "json": { "address": "{{marker}}" }, "save": { "orderId": "id" } },
+    { "method": "POST", "path": "/photo", "multipart": { "photo": { "filename": "me.txt", "content": "{{marker}}" } } }
+  ],
+  "delete": { "method": "DELETE", "path": "/me" },
+  "signInAgain": { "method": "POST", "path": "/login", "json": { "email": "alice-{{unique}}@test.example", "password": "Test-{{unique}}" }, "save": { "token": "token" } },
+  "jobs": ["npm run purge-deleted-users"],
+  "waitSeconds": 2,
+  "traces": ["alice-{{unique}}@test.example"],
+  "databases": [{ "type": "postgres", "url": "postgres://test:test@localhost:5433/test" }],
+  "commands": [{ "name": "redis", "command": "redis-cli -p 6380 --scan" }],
+  "keep": [{ "where": "invoices", "reason": "the tax office wants invoices for years" }],
+  "cannotCheck": [{ "name": "Stripe", "reason": "another company holds the data" }]
+}
+```
+
+- `person` deletes the account. `other` creates the same data and stays, to notice when too much is deleted.
+- `fill`: puts data in as many places as possible, with `{{marker}}` in the text. `{{other_NAME}}` is a value saved by the other person, for example to send them a message. Steps that use it are skipped for the other person.
+- `delete`: the steps that delete the account. `jobs`: commands that run after it. `waitSeconds`: how long to wait for work in the background.
+- `signInAgain`: signs in with the old password. Needs `check` for this user, which also shows whether the old session still works.
+- `traces`: full values such as the e-mail address. Their md5, sha1 and sha256 fingerprints are searched too.
+- Files that the app writes in its folder, home folder or temporary folder are found by themselves, and so are SQLite databases.
+- `databases`: `postgres` (needs `psql`) or `mysql` (also MariaDB, needs `mysqldump` or `mariadb-dump`), on this computer only. The url starts with `postgres://` or `mysql://`.
+- `commands`: for everything else, a command that prints what is stored, one record on each line. For Redis, print the values as well as the keys.
+- `keep`: `where` is a table, a file or a folder.
